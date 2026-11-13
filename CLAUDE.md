@@ -35,13 +35,11 @@
 - Trả lời tôi bằng tiếng Việt, ngắn gọn, giải thích thuật ngữ khi cần.
 - Khi tôi sửa cùng một lỗi lần thứ hai: đề xuất thêm quy tắc vào file này.
 
-## Luật khóa phiên (Bắt buộc cho cả Claude & Antigravity)
-Không bao giờ báo "đã xong" hoặc chuyển công cụ khi chưa hoàn tất đủ 4 bước theo đúng thứ tự:
+## Luật khóa phiên (Bắt buộc cho cả Claude & Antigravity — Tối ưu token)
 1. **Xong 1 việc:** Đúng phạm vi đã duyệt, đúng số liệu `products/products.csv` và chuẩn `brand/`.
 2. **Test pass:** Chạy `npm run build` không lỗi và kiểm tra giao diện thực tế (Playwright hoặc trình duyệt) ở **390px** và **1280px** (với bài Fanpage: chạy kiểm duyệt `kiem-duyet-qc`).
-3. **Cập nhật nhật ký:** Ghi 1 dòng tóm tắt kết quả vào `docs/nhat-ky.md`.
-4. **Commit Git:** Kiểm tra `git status` (không để lọt `.env`, khóa API, dữ liệu khách) và `git commit` với mô tả tiếng Việt trước khi kết thúc phiên.
+3. **Cập nhật nhật ký & Commit theo mốc (không commit lặt vặt):** Nếu làm nhiều bước nhỏ liên tiếp trên cùng 1 công cụ, chỉ cần test pass rồi làm tiếp; chỉ ghi 1 dòng vào `docs/nhat-ky.md` và `git commit` tiếng Việt (kiểm tra không lọt `.env`, khóa API, dữ liệu khách) khi **xong trọn 1 tính năng/đợt việc** hoặc **ngay trước khi đổi công cụ** (ưu tiên gợi ý 1 dòng commit message để người dùng tự commit nếu muốn tiết kiệm token).
 
 ## Luật tiếp quản khi hết token / đổi công cụ
-- **Tình huống 1 (bên trước đã `git commit` sạch):** Đọc `git log -n 3` và `docs/nhat-ky.md` để nắm tiến độ rồi lập kế hoạch ngắn cho bước tiếp theo.
-- **Tình huống 2 (bên trước bị ngắt giữa chừng, chưa test/chưa commit):** Không xóa hay sửa đè bừa bãi; chạy ngay `git status` và `git diff`, đối chiếu `CLAUDE.md` + `products/products.csv` + `brand/`, chạy `npm run build` kiểm tra hiện trạng rồi báo ngắn trước khi hoàn thiện nốt và chạy đủ **Luật khóa phiên**.
+- **Tình huống 1 (bên trước đã `git commit` sạch):** Đọc `git log -n 3 --oneline` và `docs/nhat-ky.md` để nắm tiến độ rồi lập kế hoạch ngắn cho bước tiếp theo.
+- **Tình huống 2 (bên trước bị ngắt giữa chừng, chưa test/chưa commit):** Không xóa hay sửa đè bừa bãi; chạy `git status -s` và `git diff --stat` trước (chỉ đọc `git diff <tệp>` cần thiết), đối chiếu `CLAUDE.md` + `products/products.csv` + `brand/`, chạy `npm run build` kiểm tra hiện trạng rồi báo ngắn trước khi hoàn thiện nốt và chạy đủ **Luật khóa phiên**.
