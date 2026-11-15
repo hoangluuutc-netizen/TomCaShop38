@@ -38,7 +38,7 @@ let browser;
 try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser = await chromium.launch(); }
 try {
   // 1. Các trang ở 2 khổ
-  const TRANG = ['/', '/danh-muc/vali-tre-em', '/danh-muc/cap-da-tre-em', '/danh-muc/do-dung-be', '/tim-kiem?q=cap', '/gio-hang', '/dat-hang', '/cam-on', '/chinh-sach/van-chuyen', '/chinh-sach/bao-mat', '/gioi-thieu', '/lien-he'];
+  const TRANG = ['/', '/danh-muc/vali-tre-em', '/danh-muc/cap-da-tre-em', '/danh-muc/do-dung-be', '/tim-kiem?q=cap', '/gio-hang', '/dat-hang', '/cam-on', '/tra-cuu-don', '/chinh-sach/van-chuyen', '/chinh-sach/bao-mat', '/gioi-thieu', '/lien-he'];
   const sku = (await (await fetch(BASE + '/du-lieu-sp.json')).json()).map((s) => s.url);
   for (const [w, h] of [[390, 844], [1280, 800]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
@@ -90,7 +90,8 @@ try {
 
   await p.goto(BASE + '/gio-hang', { waitUntil: 'networkidle' });
   const chu1 = await p.locator('[data-tien-do-chu]').textContent();
-  kt('giỏ 1 món: nhắc thêm 1 món để miễn ship', /Thêm 1 sản phẩm/.test(chu1), chu1);
+  const coGoiY = await p.evaluate(() => !document.querySelector('[data-goi-y]')?.classList.contains('hidden') && document.querySelectorAll('[data-goi-y-ds] > div').length > 0);
+  kt('giỏ 1 món: nhắc thêm 1 món để miễn ship + hiện gợi ý', /Thêm 1 sản phẩm/.test(chu1) && coGoiY, chu1);
   await p.goto(BASE + hai.url, { waitUntil: 'networkidle' });
   await p.locator('[data-khoi-nut] [data-them]').click();
   await p.goto(BASE + '/gio-hang', { waitUntil: 'networkidle' });
@@ -122,6 +123,15 @@ try {
 
   const nut = await p.evaluate(() => ({ zalo: document.querySelector('[data-nut-noi] a')?.getAttribute('href'), goi: document.querySelector('[data-nut-noi] a[href^="tel:"]')?.getAttribute('href') }));
   kt('nút nổi Zalo + Gọi đúng số', nut.zalo === 'https://zalo.me/0948999433' && nut.goi === 'tel:0948999433');
+
+  await p.goto(BASE + '/tra-cuu-don', { waitUntil: 'networkidle' });
+  await p.locator('[data-gui]').click();
+  const hienTraCuu = await p.evaluate(() => !document.querySelector('[data-chua-ket-noi]')?.classList.contains('hidden') || !document.querySelector('[data-ket-qua]')?.classList.contains('hidden'));
+  kt('trang tra cứu đơn tự điền đơn vừa đặt và xử lý tra cứu', hienTraCuu);
+
+  const feedRes = await fetch(BASE + '/feed-san-pham.xml');
+  const feedXml = await feedRes.text();
+  kt('feed-san-pham.xml hợp lệ và có SKU', feedRes.status === 200 && feedXml.includes(`<g:id>${mot.sku}</g:id>`));
   await ctx.close();
 
   // 3. Hàm máy chủ payOS (chỉ có ở bản online)

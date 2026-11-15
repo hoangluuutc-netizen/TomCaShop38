@@ -16,6 +16,10 @@ import { CHINH_SACH } from '../lib/shop';
         <div class="mt-2 h-2 overflow-hidden rounded-full bg-white"><div data-tien-do-thanh class="h-full rounded-full bg-xanh-600 transition-all" style="width:0"></div></div>
       </div>
       <ul data-ds class="mt-4 divide-y divide-xanh-100" aria-live="polite"></ul>
+      <section data-goi-y class="mt-6 hidden rounded-3xl border border-xanh-100 bg-xanh-50/50 p-4">
+        <p class="text-sm font-bold text-xanh-800">Gợi ý thêm 1 món để được miễn phí ship</p>
+        <div data-goi-y-ds class="mt-3 grid gap-3 sm:grid-cols-3"></div>
+      </section>
       <div data-trong class="hidden rounded-3xl bg-xanh-50 p-10 text-center">
         <p class="text-lg font-semibold">Giỏ hàng đang trống</p>
         <p class="mt-1 text-slate-600">Bố mẹ xem vali, cặp và đồ dùng cho bé nhé.</p>
@@ -42,9 +46,65 @@ import { CHINH_SACH } from '../lib/shop';
 </Base>
 
 <script>
-  import { docGio, luuGio, layDuLieuSp, giaVN, MIEN_SHIP_TU, type SpRutGon } from '../scripts/gio-hang';
+  import { docGio, luuGio, layDuLieuSp, giaVN, themVaoGio, MIEN_SHIP_TU, type SpRutGon } from '../scripts/gio-hang';
 
   const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+
+  function veGoiY(bang: Map<string, SpRutGon>, gio: { sku: string }[], hien: boolean) {
+    const hop = $('[data-goi-y]');
+    const dsGoiY = $('[data-goi-y-ds]');
+    dsGoiY.innerHTML = '';
+    if (!hien) { hop.classList.add('hidden'); return; }
+
+    const daCo = new Set(gio.map((d) => d.sku));
+    const goiY = [...bang.values()]
+      .filter((p) => p.tonKho > 0 && !daCo.has(p.sku))
+      .sort((a, b) => a.gia - b.gia)
+      .slice(0, 3);
+
+    hop.classList.toggle('hidden', goiY.length === 0);
+    for (const p of goiY) {
+      const card = document.createElement('div');
+      card.className = 'flex items-center gap-3 rounded-2xl bg-white p-3 shadow-xs sm:flex-col sm:items-stretch';
+
+      const link = document.createElement('a');
+      link.href = p.url;
+      link.className = 'flex min-w-0 flex-1 items-center gap-3 sm:flex-col sm:items-start sm:gap-2';
+      const khung = document.createElement('div');
+      khung.className = 'grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-xanh-50 sm:h-24 sm:w-full';
+      if (p.anh) {
+        const im = document.createElement('img');
+        im.src = p.anh; im.alt = p.ten; im.className = 'h-full w-full object-cover';
+        khung.append(im);
+      } else {
+        const dot = document.createElement('span');
+        dot.className = 'h-8 w-8 rounded-lg'; dot.style.background = p.mauHinh;
+        khung.append(dot);
+      }
+      const info = document.createElement('div');
+      info.className = 'min-w-0 flex-1';
+      const ten = document.createElement('p');
+      ten.className = 'line-clamp-2 text-sm font-semibold leading-snug text-slate-800';
+      ten.textContent = p.ten;
+      const gia = document.createElement('p');
+      gia.className = 'mt-0.5 text-sm font-bold text-hong-600';
+      gia.textContent = giaVN(p.gia);
+      info.append(ten, gia);
+      link.append(khung, info);
+
+      const nut = document.createElement('button');
+      nut.type = 'button';
+      nut.className = 'h-11 shrink-0 rounded-full border border-xanh-600 px-4 text-sm font-semibold text-xanh-700 hover:bg-xanh-50 sm:w-full';
+      nut.textContent = '+ Thêm';
+      nut.addEventListener('click', () => {
+        themVaoGio(p.sku, p.mau[0] ?? '', 1);
+        veGio();
+      });
+
+      card.append(link, nut);
+      dsGoiY.append(card);
+    }
+  }
 
   async function veGio() {
     const bang = await layDuLieuSp();
@@ -58,7 +118,7 @@ import { CHINH_SACH } from '../lib/shop';
     $('[data-trong]').classList.toggle('hidden', gio.length > 0);
     $('[data-tong]').classList.toggle('hidden', gio.length === 0);
     $('[data-tien-do]').classList.toggle('hidden', gio.length === 0);
-    if (!gio.length) return;
+    if (!gio.length) { veGoiY(bang, gio, false); return; }
 
     let tam = 0, soSp = 0;
     gio.forEach((d, i) => {
@@ -105,6 +165,7 @@ import { CHINH_SACH } from '../lib/shop';
       ? '🎉 Đơn của bố mẹ được miễn phí ship!'
       : `Thêm ${MIEN_SHIP_TU - soSp} sản phẩm nữa để được miễn phí ship`;
     $('[data-tien-do-thanh]').style.width = `${Math.min(100, (soSp / MIEN_SHIP_TU) * 100)}%`;
+    veGoiY(bang, gio, !mien);
   }
   veGio();
 </script>

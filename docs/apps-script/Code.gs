@@ -25,6 +25,7 @@ function doPost(e) {
   try {
     var don = JSON.parse(e.postData.contents);
     if (don.thaoTac === 'capNhatTrangThai') return capNhatTrangThai(don);
+    if (don.thaoTac === 'traCuuDon') return traCuuDon(don);
     var loi = kiemTra(don);
     if (loi) return traVe({ ok: false, loi: loi });
 
@@ -88,6 +89,43 @@ function capNhatTrangThai(d) {
     }
   }
   return traVe({ ok: false, loi: 'Không tìm thấy đơn có mã payOS ' + d.maPayos });
+}
+
+/**
+ * Khách hàng tra cứu trạng thái đơn bằng Mã đơn + SĐT.
+ * Chỉ trả về thông tin đơn tối thiểu (không trả họ tên, địa chỉ chi tiết để bảo vệ riêng tư).
+ */
+function traCuuDon(d) {
+  var maDon = String(d.maDon || '').trim().toUpperCase();
+  var sdt = String(d.sdt || '').replace(/\s+/g, '').replace(/^\+?84/, '0');
+  if (!/^TC\d{6}-\d{3}$/.test(maDon)) return traVe({ ok: false, loi: 'Mã đơn chưa đúng định dạng (ví dụ TC141126-123).' });
+  if (!/^0(3|5|7|8|9)\d{8}$/.test(sdt)) return traVe({ ok: false, loi: 'Số điện thoại chưa đúng định dạng.' });
+
+  var trang = layTrang();
+  var n = trang.getLastRow();
+  if (n < 2) return traVe({ ok: false, loi: 'Không tìm thấy đơn hàng khớp với thông tin vừa nhập.' });
+
+  var rows = trang.getRange(2, 1, n - 1, COT_TRANG_THAI).getDisplayValues();
+  for (var i = rows.length - 1; i >= 0; i--) {
+    var ma = String(rows[i][0] || '').trim().toUpperCase();
+    var sdtDong = String(rows[i][3] || '').replace(/^'/, '').replace(/\s+/g, '');
+    if (ma === maDon && sdtDong === sdt) {
+      return traVe({
+        ok: true,
+        don: {
+          maDon: ma,
+          thoiGian: rows[i][1],
+          sanPham: rows[i][7],
+          soSp: Number(rows[i][8]) || 0,
+          tamTinh: Number(rows[i][9]) || 0,
+          phiShip: rows[i][10],
+          thanhToan: rows[i][11],
+          trangThai: rows[i][13] || 'Mới',
+        },
+      });
+    }
+  }
+  return traVe({ ok: false, loi: 'Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại này.' });
 }
 
 function kiemTra(d) {
