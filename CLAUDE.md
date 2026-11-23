@@ -1,5 +1,13 @@
 # TomcaShop38 — Website bán hàng & Fanpage
 
+## Thẻ dự án
+- Mục tiêu: website bán hàng + nội dung Fanpage cho TomcaShop38 (đồ trẻ em, vali, cặp).
+- Stack: Astro + Tailwind (`web/`), dữ liệu `products/products.csv`, host Cloudflare Pages; đơn hàng về Google Sheets (Apps Script).
+- Lệnh: trong `web/`: `npm run dev` · `npm run build`; kiểm giao diện ở 390px và 1280px.
+- Đầu phiên đọc: phần cuối `docs/nhat-ky.md`, `docs/can-bo-sung.md`; `brand/` khi làm nội dung hoặc giao diện.
+- Không đọc/không đụng: `.env`, `web/dist/`, `web/.astro/`, dữ liệu khách.
+- Điểm dừng riêng: đăng bài/chạy quảng cáo thật; bật thanh toán payOS; đổi giá hoặc thông tin sản phẩm ngoài `products.csv`.
+
 ## Về shop
 - Bán: đồ dùng trẻ em, vali, cặp da trẻ em.
 - Khách chính: bố mẹ có con nhỏ, mua trên điện thoại, hay hỏi qua Messenger/Zalo trước khi mua.
